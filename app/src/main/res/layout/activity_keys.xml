@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/jarvis_bg"
+    android:padding="24dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="API Keys Setup"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="@color/jarvis_text" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Ye keys sirf tumhare phone me save hoti hain (APK me nahi). Dono keys free milti hain — neeche README me steps diye hain."
+            android:textSize="14sp"
+            android:textColor="@color/jarvis_muted" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Google Gemini API Key (dimaag)"
+            android:textStyle="bold"
+            android:textColor="@color/jarvis_accent" />
+
+        <EditText
+            android:id="@+id/geminiEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:hint="@string/gemini_hint"
+            android:inputType="textNoSuggestions"
+            android:textColor="@color/jarvis_text"
+            android:textColorHint="@color/jarvis_muted" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Picovoice Access Key (Hey Jarvis sunne ke liye)"
+            android:textStyle="bold"
+            android:textColor="@color/jarvis_accent" />
+
+        <EditText
+            android:id="@+id/picoEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:hint="@string/picovoice_hint"
+            android:inputType="textNoSuggestions"
+            android:textColor="@color/jarvis_text"
+            android:textColorHint="@color/jarvis_muted" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Meri awaaz samjhe (language)"
+            android:textStyle="bold"
+            android:textColor="@color/jarvis_accent" />
+
+        <Spinner
+            android:id="@+id/sttSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Jarvis kis language me bole"
+            android:textStyle="bold"
+            android:textColor="@color/jarvis_accent" />
+
+        <Spinner
+            android:id="@+id/ttsSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" />
+
+        <Button
+            android:id="@+id/saveBtn"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="28dp"
+            android:text="@string/save"
+            android:textAllCaps="false"
+            android:textSize="18sp"
+            android:backgroundTint="@color/jarvis_accent"
+            android:textColor="@color/white" />
+
+        <Button
+            android:id="@+id/testBtn"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="12dp"
+            android:text="⬇ Keys kahan se milegi? (steps kholo)"
+            android:textAllCaps="false"
+            android:backgroundTint="@android:color/transparent"
+            android:textColor="@color/jarvis_muted" />
+
+    </LinearLayout>
+</ScrollView>

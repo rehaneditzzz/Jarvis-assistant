@@ -1,0 +1,8 @@
+<resources>
+    <color name="jarvis_bg">#0A0E1A</color>
+    <color name="jarvis_accent">#19C3FB</color>
+    <color name="jarvis_accent2">#7A5CFF</color>
+    <color name="jarvis_text">#E8F4FF</color>
+    <color name="jarvis_muted">#6B7A99</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

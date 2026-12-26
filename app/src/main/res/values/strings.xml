@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Jarvis AI</string>
+    <string name="start">START JARVIS</string>
+    <string name="stop">STOP</string>
+    <string name="status_idle">Tap START, then say "Hey Jarvis"</string>
+    <string name="open_accessibility">Enable Accessibility (for full control)</string>
+    <string name="setup_keys">Enter API Keys</string>
+    <string name="gemini_hint">Gemini API Key (zyada keys comma laga kar daal sakte ho)</string>
+    <string name="picovoice_hint">Picovoice Access Key (wake word)</string>
+    <string name="save">Save</string>
+    <string name="manual_listen">🎤 Talk</string>
+</resources>

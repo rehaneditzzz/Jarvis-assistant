@@ -52,6 +52,10 @@ class VoiceAssistantService : Service() {
     private var recognizing = false
 
     private var speechRecognizer: SpeechRecognizer? = null
+    // FREE wake mode (bina Picovoice key): SpeechRecognizer loop "Jarvis" sunega
+    private var wakeRecognizer: SpeechRecognizer? = null
+    private var wakeLoopRunning = false
+    private var wakeLoopWanted = false
 
     private lateinit var tts: TtsSpeaker
     private lateinit var gemini: GeminiClient
@@ -104,6 +108,8 @@ class VoiceAssistantService : Service() {
         try { recorder?.stop(); recorder?.release() } catch (_: Exception) {}
         try { porcupine?.delete() } catch (_: Exception) {}
         speechRecognizer?.destroy()
+        wakeLoopWanted = false
+        try { wakeRecognizer?.destroy() } catch (_: Exception) { }
         if (StatusBus.controlListener === controlListener) StatusBus.controlListener = null
         tts.shutdown()
         super.onDestroy()
@@ -148,7 +154,9 @@ class VoiceAssistantService : Service() {
         try {
             val key = KeysStore.picovoiceKey
             if (key.isBlank()) {
-                StatusBus.send(this, StatusBus.STATE_IDLE, "Missing Picovoice key")
+                // Picovoice key nahi hai -> FREE wake mode (koi signup/key nahi chahiye)
+                StatusBus.send(this, StatusBus.STATE_LISTENING, "Listening for 'Jarvis' (free wake mode)")
+                startWakeLoop()
                 return
             }
             val builder = Porcupine.Builder().setAccessKey(key)
@@ -212,12 +220,91 @@ class VoiceAssistantService : Service() {
     private fun pauseWake() {
         running = false
         try { recorder?.stop() } catch (_: Exception) { }
+        stopWakeLoop()
     }
 
     /** Resume listening for the wake word. */
     private fun resumeWake() {
-        try { recorder?.startRecording() } catch (_: Exception) { }
-        running = true
+        if (porcupine != null) {
+            try { recorder?.startRecording() } catch (_: Exception) { }
+            running = true
+        } else {
+            startWakeLoop()
+        }
+    }
+
+    // ---------- FREE wake loop (Picovoice ke bina) ----------
+    private fun startWakeLoop() {
+        wakeLoopWanted = true
+        if (wakeLoopRunning || recognizing) return
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            StatusBus.send(this, StatusBus.STATE_IDLE,
+                "Wake word ke liye Google speech nahi mila — 🎤 Talk button chalega")
+            return
+        }
+        wakeLoopRunning = true
+        try { wakeRecognizer?.destroy() } catch (_: Exception) { }
+        wakeRecognizer = SpeechRecognizer.createSpeechRecognizer(this)
+        wakeRecognizer?.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: android.os.Bundle?) {}
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onPartialResults(partialResults: android.os.Bundle?) {
+                checkWakePhrase(partialResults)
+            }
+            override fun onEvent(eventType: Int, params: android.os.Bundle?) {}
+            override fun onError(error: Int) {
+                wakeLoopRunning = false
+                scheduleWakeRestart()
+            }
+            override fun onResults(results: android.os.Bundle?) {
+                wakeLoopRunning = false
+                if (!checkWakePhrase(results)) scheduleWakeRestart()
+            }
+        })
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE,
+                if (KeysStore.sttLang.startsWith("hi")) "en-IN" else KeysStore.sttLang)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+        }
+        try {
+            wakeRecognizer?.startListening(intent)
+        } catch (_: Exception) {
+            wakeLoopRunning = false
+            scheduleWakeRestart()
+        }
+    }
+
+    private fun checkWakePhrase(bundle: android.os.Bundle?): Boolean {
+        val texts = bundle?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+            ?: return false
+        val hit = texts.any { it.lowercase().contains("jarvis") }
+        if (hit && !recognizing) {
+            stopWakeLoop()
+            onWake()
+            return true
+        }
+        return false
+    }
+
+    private fun scheduleWakeRestart() {
+        if (!wakeLoopWanted || recognizing) return
+        mainHandler.postDelayed({
+            if (wakeLoopWanted && !recognizing && !wakeLoopRunning) startWakeLoop()
+        }, 350)
+    }
+
+    private fun stopWakeLoop() {
+        wakeLoopWanted = false
+        wakeLoopRunning = false
+        try { wakeRecognizer?.cancel() } catch (_: Exception) { }
+        try { wakeRecognizer?.destroy() } catch (_: Exception) { }
+        wakeRecognizer = null
     }
 
     private fun playBeep() {

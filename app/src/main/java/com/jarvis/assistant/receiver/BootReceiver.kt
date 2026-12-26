@@ -15,7 +15,7 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action != Intent.ACTION_BOOT_COMPLETED) return
         KeysStore.init(context)
-        if (!KeysStore.hasKeys()) return
+        if (!KeysStore.canStart()) return
         try {
             val svc = Intent(context, VoiceAssistantService::class.java)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

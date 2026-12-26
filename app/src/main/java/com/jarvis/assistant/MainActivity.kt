@@ -85,8 +85,8 @@ class MainActivity : Activity() {
     }
 
     private fun onStartClicked() {
-        if (!KeysStore.hasKeys()) {
-            Toast.makeText(this, "Pehle Gemini + Picovoice keys daalo", Toast.LENGTH_LONG).show()
+        if (!KeysStore.canStart()) {
+            Toast.makeText(this, "Pehle Gemini key daalo (Picovoice optional hai)", Toast.LENGTH_LONG).show()
             startActivity(Intent(this, KeysActivity::class.java))
             return
         }

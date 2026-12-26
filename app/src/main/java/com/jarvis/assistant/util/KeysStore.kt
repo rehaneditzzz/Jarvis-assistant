@@ -46,6 +46,9 @@ object KeysStore {
 
     fun hasKeys(): Boolean = geminiKey.isNotBlank() && picovoiceKey.isNotBlank()
 
+    /** Sirf Gemini key zaroori hai. Picovoice key na ho to free wake-mode chalega. */
+    fun canStart(): Boolean = geminiKeyList().isNotEmpty()
+
     /** Gemini key field me comma/semicolon/newline se alag kai free keys daal sakte ho —
      *  ek ka quota khatm ho to Jarvis khud dusri par switch ho jata hai. */
     fun geminiKeyList(): List<String> =
